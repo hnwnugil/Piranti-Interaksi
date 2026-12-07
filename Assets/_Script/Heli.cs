@@ -19,11 +19,12 @@ public class Heli : MonoBehaviour
     public float tiltFull = 0.5f;    // kemiringan (g) untuk gerak penuh, ~30 derajat
     public float deadzone = 0.08f;   // abaikan getaran kecil saat sensor datar
     public bool invert;
+    public float smoothTime = 0.1f;  // detik; konstanta waktu EMA. 0 = tanpa smoothing
     public float logInterval = 0.2f; // jeda print bacaan sensor ke Console
 
     SpriteRenderer[] drops;
     Vector3 waterPos, waterScale;
-    float logTimer;
+    float logTimer, smoothX = float.NaN;
 
     float ReadKeyboard()
     {
@@ -37,7 +38,10 @@ public class Heli : MonoBehaviour
 
     float ReadTilt()
     {
-        float g = Calibration.Offset - Arduino.Accel.x; // dibalik: miring kanan = X negatif pada pemasangan sensor ini
+        // EMA (low-pass): makin besar smoothTime, makin halus tapi makin telat. 1-exp(-dt/tau) supaya sama di FPS berapa pun.
+        float raw = Arduino.Accel.x;
+        smoothX = float.IsNaN(smoothX) ? raw : Mathf.Lerp(smoothX, raw, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(smoothTime, 1e-4f)));
+        float g = Calibration.Offset - smoothX; // dibalik: miring kanan = X negatif pada pemasangan sensor ini
         if (Mathf.Abs(g) < deadzone) return 0;
         return Mathf.Clamp(invert ? -g / tiltFull : g / tiltFull, -1f, 1f);
     }
