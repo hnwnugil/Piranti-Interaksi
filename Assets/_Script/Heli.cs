@@ -19,7 +19,9 @@ public class Heli : MonoBehaviour
     public float tiltFull = 0.5f;    // kemiringan (g) untuk gerak penuh, ~30 derajat
     public float deadzone = 0.08f;   // abaikan getaran kecil saat sensor datar
     public bool invert;
-    public float smoothTime = 0.1f;  // detik; konstanta waktu EMA. 0 = tanpa smoothing
+    // Kehalusan EMA (detik) diatur dari menu Pengaturan, disimpan di PlayerPrefs. 0 = tanpa smoothing.
+    public const string SmoothKey = "smoothTime";
+    public const float SmoothDefault = 0.1f;
     public float logInterval = 0.2f; // jeda print bacaan sensor ke Console
 
     SpriteRenderer[] drops;
@@ -39,6 +41,7 @@ public class Heli : MonoBehaviour
     float ReadTilt()
     {
         // EMA (low-pass): makin besar smoothTime, makin halus tapi makin telat. 1-exp(-dt/tau) supaya sama di FPS berapa pun.
+        float smoothTime = PlayerPrefs.GetFloat(SmoothKey, SmoothDefault);
         float raw = Arduino.Accel.x;
         smoothX = float.IsNaN(smoothX) ? raw : Mathf.Lerp(smoothX, raw, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(smoothTime, 1e-4f)));
         float g = Calibration.Offset - smoothX; // dibalik: miring kanan = X negatif pada pemasangan sensor ini
