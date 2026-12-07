@@ -1,0 +1,7 @@
+﻿<Solution>
+  <Project Path="MCPForUnity.Runtime.csproj" />
+  <Project Path="MCPForUnity.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="com.maligan.zed-unity.csproj" />
+  <Project Path="Unity.2D.Welcome.csproj" />
+</Solution>
